@@ -1,0 +1,144 @@
+{
+  "_说明": "AI共同编译 通用默认配置。不要在这里写你自己电脑的路径——跑 `ac scan --detect --save` 会把探测到的真实路径写进 agents.local.json（放在 <root>\\00 总调度\\ 下），那份才是你的私人配置，不要提交到公开仓库。route 默认 window：可见窗口，调试口通走 cdp，否则剪贴板粘贴+回车；cli（后台命令行，看不见）只在显式指定时用。",
+  "root": "%USERPROFILE%\\AI共同编译",
+  "dispatcherDir": "00 总调度",
+  "node": "node",
+  "defaults": { "timeoutSec": 900, "maxAttempts": 3 },
+  "agents": [
+    {
+      "key": "dsh", "name": "DSH", "alias": ["DeepSeek Harness"], "folder": "01 DSH", "enabled": true,
+      "detect": { "exeNames": ["DeepSeek Harness.exe"], "shortcutNames": ["DeepSeek Harness", "DSH"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\DeepSeek Harness\\DeepSeek Harness.exe"] },
+      "process": "DeepSeek Harness",
+      "canWriteFiles": true, "canRunCommands": true, "roles": ["worker", "reviewer", "dispatcher"],
+      "route": "window",
+      "cli": {
+        "kind": "cmd",
+        "cmd": "{installDir}\\resources\\runtime\\cli\\bin\\dsh.cmd",
+        "args": ["--profile", "headless", "--json"],
+        "env": {},
+        "note": "DSH 桌面版自带命令行。dsh.cmd 是批处理：多行或带英文双引号的参数会被截断，所以 ac 只传一行“去读任务单文件”。headless profile 需要你先在 DSH 里配好能用的模型。"
+      },
+      "cdp": { "port": 9231 },
+      "workdirSteps": "dsh"
+    },
+    {
+      "key": "workbuddy", "name": "WorkBuddy", "alias": ["腾讯WorkBuddy"], "folder": "02 WorkBuddy", "enabled": true,
+      "detect": { "exeNames": ["WorkBuddy.exe"], "shortcutNames": ["WorkBuddy"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\WorkBuddy\\WorkBuddy.exe", "%ProgramFiles%\\WorkBuddy\\WorkBuddy.exe"] },
+      "process": "WorkBuddy",
+      "canWriteFiles": true, "canRunCommands": true, "roles": ["worker", "reviewer", "dispatcher"],
+      "route": "window",
+      "cli": {
+        "kind": "node",
+        "script": "{installDir}\\resources\\app.asar.unpacked\\cli\\dist\\codebuddy-lite-wb.mjs",
+        "args": ["-p", "-y", "--max-turns", "20", "--tools", "Write,Read,Edit,Glob,Grep"],
+        "env": {},
+        "note": "WorkBuddy 安装包里自带的命令行（codebuddy-lite-wb.mjs）。默认内置模型要登录（没登录会报 Authentication required）；也可以设 CODEBUDDY_CONFIG_DIR 指向一个放了 models.json 的目录，用 --model custom-local:<模型名> 走你自己的本地网关。"
+      },
+      "cdp": { "port": 9232 },
+      "workdirSteps": "workbuddy"
+    },
+    {
+      "key": "doubao", "name": "豆包", "alias": ["Doubao"], "folder": "03 豆包", "enabled": true,
+      "detect": { "exeNames": ["Doubao.exe"], "shortcutNames": ["豆包", "Doubao"], "commonPaths": ["%LOCALAPPDATA%\\Doubao\\Doubao.exe", "%LOCALAPPDATA%\\Programs\\Doubao\\Doubao.exe"] },
+      "process": "Doubao",
+      "canWriteFiles": false, "canRunCommands": false, "roles": ["worker", "reviewer", "dispatcher"],
+      "route": "window",
+      "cdp": {
+        "port": 9233,
+        "urlMatch": "doubao-chat/chat",
+        "input": ["div.tiptap[contenteditable=\"true\"]"],
+        "sendButton": "[data-testid=\"chat_input_send_button\"]",
+        "busy": "[data-testid=\"chat_input_stop_button\"]",
+        "reply": "[data-testid=\"message_content\"]",
+        "newChat": "(() => { const n=[...document.querySelectorAll('div[class*=\"sidebar_nav_item\"]')].find(d=>(d.innerText||'').replace(/\\s+/g,'').includes('新对话')); if(n){n.click();return true;} const b=[...document.querySelectorAll('button')].find(b=>(b.innerText||'').trim()==='新对话'); if(b){b.click();return true;} return false; })()",
+        "note": "选择器参考 wjingshan/dsh-doubao-bridge（MIT）。豆包改版后可能失效，失效就跑 ac probe doubao 看。聊天模式下豆包不写本机文件，ac 把它的回复收回来写进发件箱。豆包「新工作任务 + 本地电脑」模式据公开教程能读写本机文件、跑终端，本工具没实测。"
+      },
+      "paste": { "clickAt": null },
+      "workdirSteps": "doubao"
+    },
+    {
+      "key": "antigravity", "name": "反重力", "alias": ["Antigravity"], "folder": "04 反重力", "enabled": true,
+      "detect": { "exeNames": ["Antigravity.exe"], "shortcutNames": ["Antigravity"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\Antigravity\\Antigravity.exe"] },
+      "process": "Antigravity",
+      "canWriteFiles": true, "canRunCommands": true, "roles": ["worker", "reviewer"],
+      "route": "window",
+      "cdp": { "port": 9234 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "antigravity"
+    },
+    {
+      "key": "trae", "name": "TRAE CN", "alias": ["Trae"], "folder": "05 TRAE CN", "enabled": true,
+      "detect": { "exeNames": ["Trae CN.exe", "Trae.exe"], "shortcutNames": ["TRAE CN", "Trae CN", "Trae"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\Trae CN\\Trae CN.exe", "%LOCALAPPDATA%\\Programs\\Trae\\Trae.exe"] },
+      "process": "Trae CN",
+      "canWriteFiles": true, "canRunCommands": true, "roles": ["worker", "reviewer"],
+      "route": "window",
+      "cdp": { "port": 9235 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "trae"
+    },
+    {
+      "key": "zcode", "name": "ZCode", "alias": ["智谱ZCode"], "folder": "06 ZCode", "enabled": true,
+      "detect": { "exeNames": ["ZCode.exe"], "shortcutNames": ["ZCode"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\zcode\\ZCode.exe"] },
+      "process": "ZCode",
+      "canWriteFiles": true, "canRunCommands": true, "roles": ["worker", "reviewer"],
+      "route": "window",
+      "cli": {
+        "kind": "node",
+        "script": "{installDir}\\resources\\glm\\zcode.cjs",
+        "args": ["--mode", "edit", "-p"],
+        "env": {},
+        "tested": false,
+        "note": "ZCode 安装包自带 zcode 命令行（0.18.0 有 -p 无头模式、--cwd），用的是 ZCode 自己的 Z.AI 登录和额度。本工具没实测；想用就把 route 改成 cli。"
+      },
+      "cdp": { "port": 9236 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "zcode"
+    },
+    {
+      "key": "codearts", "name": "CodeArts", "alias": ["华为CodeArts"], "folder": "07 CodeArts", "enabled": true,
+      "detect": { "exeNames": ["CodeArts.exe"], "shortcutNames": ["CodeArts"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\CodeArts\\CodeArts.exe"] },
+      "process": "CodeArts",
+      "canWriteFiles": true, "canRunCommands": true, "roles": ["worker", "reviewer"],
+      "route": "window",
+      "cli": {
+        "kind": "http-server",
+        "exe": "{installDir}\\resources\\bin\\agent-kernel.exe",
+        "tested": false,
+        "note": "安装包里的 agent-kernel.exe 是 OpenCode 兼容的 HTTP 服务（--working-directory / --port）。要模型配置，本工具没实测，没接。"
+      },
+      "cdp": { "port": 9237 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "codearts"
+    },
+    {
+      "key": "gemini", "name": "Gemini", "alias": ["谷歌Gemini"], "folder": "08 Gemini", "enabled": true,
+      "detect": { "exeNames": ["Gemini.exe"], "shortcutNames": ["Gemini"], "commonPaths": ["%LOCALAPPDATA%\\Google\\Gemini\\Gemini.exe"] },
+      "process": "Gemini",
+      "canWriteFiles": false, "canRunCommands": false, "roles": ["worker"],
+      "route": "window",
+      "cdp": { "port": 9238 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "gemini"
+    },
+    {
+      "key": "loomy", "name": "Loomy", "alias": [], "folder": "09 Loomy", "enabled": true,
+      "detect": { "exeNames": ["Loomy.exe"], "shortcutNames": ["Loomy"], "commonPaths": ["%LOCALAPPDATA%\\Programs\\Loomy\\Loomy.exe"] },
+      "process": "Loomy",
+      "canWriteFiles": false, "canRunCommands": false, "roles": ["worker"],
+      "route": "window",
+      "cdp": { "port": 9239 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "loomy"
+    },
+    {
+      "key": "ima", "name": "ima", "alias": ["腾讯ima"], "folder": "10 ima", "enabled": true,
+      "detect": { "exeNames": ["ima.copilot.exe"], "shortcutNames": ["ima", "ima.copilot"], "commonPaths": ["%LOCALAPPDATA%\\ima.copilot\\ima.copilot.exe"] },
+      "process": "ima.copilot",
+      "canWriteFiles": false, "canRunCommands": false, "roles": ["worker"],
+      "route": "window",
+      "cdp": { "port": 9240 },
+      "paste": { "clickAt": null },
+      "workdirSteps": "ima"
+    }
+  ]
+}
