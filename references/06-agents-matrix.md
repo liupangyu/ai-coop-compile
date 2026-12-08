@@ -12,14 +12,15 @@
 | TRAE CN | Electron（VS Code 系） | 能 | 能 | window（粘贴） | `trae-cn.cmd` 只开窗口，无头聊天没有 | 没测 |
 | ZCode（智谱） | Electron | 能 | 能 | window（粘贴） | `zcode.cjs -p --cwd`（有，没实测，需它自己的登录） | 没测 |
 | CodeArts（华为） | Electron（VS Code 系） | 能 | 能 | window（粘贴） | `agent-kernel.exe` HTTP 服务（没实测） | 没测 |
-| Gemini 桌面版 | Electron | 不能 | 不能 | window（粘贴，只能人工看回复） | 无 | 没测 |
+| Gemini 桌面版 | Electron | 不能 | 不能 | window（粘贴，只能人工看回复） | 无 | 窗口粘贴发送：通过（能发出去、能看到回复）；**不认 `--remote-debugging-port`**，带参数重启后主窗口起不来、调试口不通，只能走粘贴路线、靠截图看回复 |
 | Loomy | Electron | 未核实 | 未核实 | window（粘贴） | 无 | 没测 |
 | ima.copilot | Chromium | 未核实 | 未核实 | window（粘贴） | 无 | 没测 |
 
 ## 怎么读这张表
 
 - **能读写本机文件** → 用文件模式任务单，成品自己写进发件箱，粘贴路线就够用。
-- **不能读写** → 用回复模式。回复要靠调试口才能收回来；没开调试口，只能截图看，适合人工转交。所以 Gemini / Loomy / ima 这类最好开调试口（要重启，问用户）。
+- **不能读写** → 用回复模式。回复要靠调试口才能收回来；没开调试口，只能截图看，适合人工转交。所以 Loomy / ima 这类最好开调试口（要重启，问用户）。**但 Gemini 桌面版实测不认调试口参数**（见 [13-enable-debug-port.md](13-enable-debug-port.md)），开不了，只能粘贴 + 截图人工看。
+- **调试口开一次就一直有效**：参数只在软件启动时生效，开了之后每次连接、发任务、收回复都直接连，**不用每次都重启**。只有软件被完全退出（托盘也退）、又用普通图标重开时调试口才丢，那时用 `启动脚本\启动-<AI>-调试口<端口>.cmd` 再开一次即可。
 - **当主调度**：必须能跑 `node ac.mjs`。DSH、WorkBuddy、IDE 类可以；豆包未核实；Gemini/Loomy/ima 不行。
 
 ## WorkBuddy 当执行员/主调度要开的权限
